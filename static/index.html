@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123b32">
 <title>Quote Garden | Daily inspiration</title>
-<link rel="stylesheet" href="./style.css">
+<script>
+document.write(location.hostname.endsWith("github.io")
+  ? '<link rel="stylesheet" href="./style.css">'
+  : '<link rel="stylesheet" href="/static/style.css">');
+</script>
 </head>
 <body>
 <main>
@@ -25,6 +29,10 @@
 const hintObserver = new MutationObserver(() => { const q = document.getElementById('quote'); document.getElementById('empty-hint').hidden = !q.hidden; });
 hintObserver.observe(document.getElementById('quote'), { attributes: true, attributeFilter: ['hidden'] });
 </script>
-<script src="./app.js"></script>
+<script>
+document.write(location.hostname.endsWith("github.io")
+  ? '<script src="./app.js?v=2"><\/script>'
+  : '<script src="/static/app.js?v=2"><\/script>');
+</script>
 </body>
 </html>
