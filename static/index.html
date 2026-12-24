@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>Quote Garden | Daily inspiration</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header><p class="eyebrow">A LITTLE INSPIRATION</p><h1>Quote Garden</h1><p class="intro">Fresh thoughts for your day, saved in one place.</p></header>
+  <section class="featured" aria-label="Today's quote">
+    <span class="sparkle" aria-hidden="true">“</span>
+    <figure class="quote" id="quote" hidden><blockquote id="quote-text"></blockquote><figcaption id="quote-author"></figcaption></figure>
+    <p class="hint" id="empty-hint">Your next favourite quote is one click away.</p>
+    <button id="next">New quote <span aria-hidden="true">→</span></button>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+  <section class="history-section"><div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Quote history</h2></div><span class="count-label">LATEST 10</span></div><ol id="history"></ol></section>
+  <footer>Made for curious minds · Your history stays saved on this device.</footer>
+</main>
+<script>
+// Hide the hint once a quote is shown.
+const hintObserver = new MutationObserver(() => { const q = document.getElementById('quote'); document.getElementById('empty-hint').hidden = !q.hidden; });
+hintObserver.observe(document.getElementById('quote'), { attributes: true, attributeFilter: ['hidden'] });
+</script>
+<script src="/static/app.js"></script>
+</body>
+</html>
