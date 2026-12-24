@@ -1,4 +1,5 @@
-// The browser calls our Flask backend; Flask alone contacts the external quotes API.
+const HISTORY_KEY = "quote-garden-history";
+
 async function api(url) {
   try {
     const response = await fetch(url);
@@ -6,6 +7,38 @@ async function api(url) {
     return { ok: response.ok, data };
   } catch (_) {
     return { ok: false, data: { error: "Cannot reach the server. Please check that it is running." } };
+  }
+
+  async function pagesApi(path) {
+    if (path === "/api/history") {
+      const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      return { ok: true, data: history };
+    }
+
+    try {
+      const response = await fetch("https://dummyjson.com/quotes/random");
+      if (!response.ok) throw new Error("Quote API request failed");
+      const quote = await response.json();
+      if (!quote.quote || !quote.author) throw new Error("Invalid quote response");
+      const item = {
+        text: quote.quote,
+        author: quote.author,
+        fetched_at: new Date().toISOString().slice(0, 19).replace("T", " ")
+      };
+      const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      const unique = [item, ...history.filter(entry => entry.text !== item.text || entry.author !== item.author)].slice(0, 10);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(unique));
+      return { ok: true, data: { quote: item, history: unique } };
+    } catch (_) {
+      return { ok: false, data: { error: "We could not get a new quote right now. Please try again." } };
+    }
+  }
+
+  async function appApi(path) {
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      if (location.hostname.endsWith("github.io")) return pagesApi(path);
+    }
+    return api(path);
   }
 }
 const nextButton = document.getElementById("next");
@@ -41,7 +74,7 @@ async function getQuote() {
   nextButton.textContent = "Finding a quote…";
   message.textContent = "";
   message.className = "";
-  const result = await api("/api/quote");
+  const result = await appApi("/api/quote");
   if (result.ok) showQuote(result.data.quote);
   else {
     message.textContent = result.data?.error || "Something went wrong. Please try again.";
@@ -53,7 +86,7 @@ async function getQuote() {
 }
 nextButton.addEventListener("click", getQuote);
 (async function loadHistory() {
-  const result = await api("/api/history");
+  const result = await appApi("/api/history");
   if (result.ok) showHistory(result.data);
   else { message.textContent = result.data?.error || "Could not load history."; message.className = "error"; }
 })();
